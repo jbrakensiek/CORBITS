@@ -66,9 +66,13 @@ point3D orthogonal_vector(point3D pole)
 {
   point3D o;
   if (equal(abs_double(pole.z), 1)) {
-    o.x = 1;
-    o.y = 0;
-    o.z = 0;
+    /* pole close to the z axis: (-pole.y, pole.x, 0) is ill-conditioned,
+       and (1, 0, 0) is not exactly orthogonal unless pole.x == 0, so use
+       pole x (1, 0, 0), which is always orthogonal to pole */
+    o.x = 0;
+    o.y = pole.z;
+    o.z = -pole.y;
+    o = normalize(o);
   } else {
     o.x = -pole.y;
     o.y = pole.x;
