@@ -69,6 +69,12 @@ bool same_system(int i, int j)
   return kepler_data[i].KIC == kepler_data[j].KIC;
 }
 
+// orders the planets of a system by orbital period
+bool period_cmp (kepler_input k1, kepler_input k2)
+{
+  return k1.Per < k2.Per;
+}
+
 // checks if the planet is in a multiplanetary system
 bool multiplanet(int i) {
   if (i > 0 && kepler_data[i].KIC == kepler_data[i - 1].KIC) return true;
@@ -88,7 +94,10 @@ double delta (int i, int j) {
   double m1 = pow (r1, 2.06);
   double m2 = pow (r2, 2.06);
   // fprintf (stderr, "radii: %f %f\n", r1, r2);
-  double M_star = kepler_data[i].solRad * SM_to_EM;
+  // stellar mass from radius and surface gravity, M = g R^2 / G
+  double R = kepler_data[i].solRad * SR_TO_KM * 1000; // (m)
+  double g = pow (10, kepler_data[i].log_g) / 100; // (m / sec^2)
+  double M_star = R * R * g / G / SOLAR_MASS * SM_to_EM;
   return (a1 - a2) / ((a1 + a2) / 2) * pow ((m1 + m2) / (3 * M_star), -1.0 / 3);
 }
 
@@ -266,6 +275,13 @@ int main()
   // Read KOI data from file
   ndata = input_data("../../data/koi-data-edit.txt", kepler_data);
   fprintf(stderr, "Read data\n\n");
+
+  // the KOI file is ordered by KOI number; sort the planets of each system
+  // by period so that set_up() pairs neighbouring planets (j == i + 1)
+  for (int i = 0, j; i < ndata; i = j) {
+    for (j = i + 1; j < ndata && same_system(i, j); j++);
+    sort (kepler_data + i, kepler_data + j, period_cmp);
+  }
 
   for (analysis = 0; analysis <= 2; analysis++) {
     fprintf(stderr, "Start of analysis %d\n", analysis);

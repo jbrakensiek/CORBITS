@@ -71,7 +71,7 @@ void print_table() {
       double M = R * R * g / G / SOLAR_MASS;
       // fprintf (stderr, "SM: %e %e %e\n", R, g, M);
       io[k].a      = radius (M, period_list[k]);
-      io[k].r_star = koi[k].solRad * SR_TO_AU;
+      io[k].r_star = koi[k + i].solRad * SR_TO_AU;
       // fprintf (stderr, "%e\n", io[k].r_star / io[k].a);
       io[k].r      = 0;
       io[k].e      = 0;
