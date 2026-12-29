@@ -88,7 +88,10 @@ double delta (int i, int j) {
   double m1 = pow (r1, 2.06);
   double m2 = pow (r2, 2.06);
   // fprintf (stderr, "radii: %f %f\n", r1, r2);
-  double M_star = kepler_data[i].solRad * SM_to_EM;
+  // stellar mass from radius and surface gravity, M = g R^2 / G
+  double R = kepler_data[i].solRad * SR_TO_KM * 1000; // (m)
+  double g = pow (10, kepler_data[i].log_g) / 100; // (m / sec^2)
+  double M_star = R * R * g / G / SOLAR_MASS * SM_to_EM;
   return (a1 - a2) / ((a1 + a2) / 2) * pow ((m1 + m2) / (3 * M_star), -1.0 / 3);
 }
 
